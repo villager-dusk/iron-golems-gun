@@ -1,0 +1,144 @@
+buildscript {
+    repositories {
+        maven { url = 'https://maven.minecraftforge.net' }
+        maven { url = "https://repo.spongepowered.org/maven" }
+        mavenCentral()
+    }
+    dependencies {
+        classpath group: 'net.minecraftforge.gradle', name: 'ForgeGradle', version: '5.1.+', changing: true
+        classpath 'org.spongepowered:mixingradle:0.7-SNAPSHOT'
+    }
+}
+apply plugin: 'net.minecraftforge.gradle'
+apply plugin: 'org.spongepowered.mixin'
+apply plugin: 'eclipse'
+
+
+mixin {
+    add sourceSets.main, "iron_golem_s_gun.mixins.refmap.json"
+    config "iron_golem_s_gun.mixins.json"
+}
+version = '1.0'
+group = 'mod.wl114514.iron_golem_s_gun'
+archivesBaseName = 'iron_golem_s_gun'
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(17)
+
+minecraft {
+    mappings channel: 'official', version: '1.20.1'
+    accessTransformer = file('src/main/resources/META-INF/accesstransformer.cfg')
+
+    runs {
+        client {
+            workingDirectory project.file('run')
+
+            property 'forge.logging.markers', 'REGISTRIES'
+            property 'forge.logging.console.level', 'debug'
+            property 'mixin.env.remapRefMap', 'true'
+            property 'mixin.env.refMapRemappingFile', "${buildDir}/createSrgToMcp/output.srg"
+            args '-mixin.config=iron_golem_s_gun.mixins.json'
+            mods {
+                examplemod {
+                    source sourceSets.main
+                }
+            }
+        }
+
+        server {
+            workingDirectory project.file('run')
+
+            property 'forge.logging.markers', 'REGISTRIES'
+            property 'forge.logging.console.level', 'debug'
+            property 'mixin.env.remapRefMap', 'true'
+            property 'mixin.env.refMapRemappingFile', "${buildDir}/createSrgToMcp/output.srg"
+            args '-mixin.config=iron_golem_s_gun.mixins.json'
+            mods {
+                examplemod {
+                    source sourceSets.main
+                }
+            }
+        }
+    }
+}
+
+dependencies {
+    implementation(annotationProcessor("io.github.llamalad7:mixinextras-common:0.2.0"))
+    implementation(jarJar("io.github.llamalad7:mixinextras-forge:0.2.0")) {
+        jarJar.ranged(it, "[0.2.0,)")
+    }
+}
+
+repositories {
+    flatDir {
+        dir 'libs'
+    }
+    maven {
+        // Location of the maven for mixed mappings, Registrate, and Flywheel
+        name 'tterrag maven'
+        url 'https://maven.tterrag.com/'
+    }
+}
+jar.finalizedBy('reobfJar')
+repositories {
+    maven {
+        url "https://cursemaven.com"
+    }
+}
+jarJar.enable()
+reobf {
+    jarJar { }
+}
+
+tasks.jarJar.finalizedBy('reobfJarJar')
+repositories {
+    maven { // Registrate
+        url "https://maven.tterrag.com/"
+    }
+    mavenLocal()
+}
+tasks.jarJar.configure {
+    // remove '-all' from jarJar jar file
+    classifier ''
+}
+
+jar {
+    // this now conflicts with jarJar as filenames are the same
+    // append a `-slim` to this jar, as this jar contains no pre-packaged libs
+    classifier 'slim'
+}
+dependencies {
+    minecraft 'net.minecraftforge:forge:1.20.1-47.2.0'
+
+    // MixinExtras
+    implementation(annotationProcessor("io.github.llamalad7:mixinextras-common:0.2.0"))
+
+    implementation(jarJar("io.github.llamalad7:mixinextras-forge:0.2.0")) {
+        jarJar.ranged(it, "[0.2.0,)")
+    }
+
+    implementation fg.deobf("libs:mob_weapon_api-0.2.7:0.2.7")
+
+    implementation(jarJar(fg.deobf"com.tterrag.registrate:Registrate:${registrate_version}")) {
+        jarJar.ranged(it, "[MC1.20,MC1.21)")
+    }
+
+/*
+    implementation fg.deobf("libs:mob_weapon_api-0.2.7:1.0.0")
+
+    implementation fg.deobf("com.tterrag.registrate:Registrate:${registrate_version}")
+
+ */
+
+    // 其他依赖
+    implementation fg.deobf("curse.maven:timeless-and-classics-zero-1028108:7745481")
+    implementation fg.deobf("curse.maven:jei-238222:7391695")
+
+    annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8' // Use the UTF-8 charset for Java compilation
+}
+
+
+

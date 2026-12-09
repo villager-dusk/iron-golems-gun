@@ -1,0 +1,21 @@
+{
+  "required": true,
+  "minVersion": "0.8.5",
+  "package": "mod.wl114514.iron_golem_s_gun.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "mixins": [
+    "ArmorItemMixin",
+    "EntityKineticBulletMixin",
+    "EntityUtilMixin",
+    "IronGolemMixin",
+    "LivingEntityAmmoCheckMixin"
+  ],
+  "client": [
+    "IronGolemModelMixin",
+    "IronGolemRendererMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  },
+  "refmap": "iron_golem_s_gun.mixins.refmap.json"
+}
